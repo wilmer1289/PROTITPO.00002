@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARTE · Servicios de Campo y Taller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11151a;
+    --surface:#181e25;
+    --surface-2:#1f2732;
+    --surface-3:#252f3c;
+    --border:#2b3542;
+    --accent:#ff8a3d;
+    --accent-dim:#a85a29;
+    --accent-2:#4fa3e3;
+    --text:#e9edf2;
+    --text-muted:#8c97a6;
+    --text-faint:#5b6572;
+    --success:#4cbf7a;
+    --danger:#e5645b;
+    --paper:#f4efe4;
+    --paper-ink:#2a251c;
+    --paper-muted:#78705e;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- layout ---------- */
+  .app{display:flex; min-height:100vh;}
+  .sidebar{
+    width:230px; flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex; flex-direction:column;
+    padding:22px 16px;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:0 6px 22px 6px; border-bottom:1px solid var(--border); margin-bottom:18px;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:8px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; color:#1a1006; font-size:15px;
+    flex-shrink:0;
+  }
+  .brand-text .name{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; letter-spacing:.02em;}
+  .brand-text .sub{font-size:10.5px; color:var(--text-muted); letter-spacing:.03em;}
+
+  .nav-group{margin-bottom:20px;}
+  .nav-label{font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-faint); padding:0 10px 8px;}
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 10px; border-radius:8px; font-size:13.5px; font-weight:500;
+    color:var(--text-muted); cursor:pointer; margin-bottom:2px; border:1px solid transparent;
+    transition:background .12s, color .12s;
+  }
+  .nav-item svg{width:16px; height:16px; flex-shrink:0; opacity:.85;}
+  .nav-item:hover{background:var(--surface-2); color:var(--text);}
+  .nav-item.active{background:var(--surface-2); color:var(--text); border-color:var(--border);}
+  .nav-item.active .dot{background:var(--accent);}
+  .nav-item .dot{width:5px; height:5px; border-radius:50%; background:transparent; margin-left:auto;}
+
+  .sidebar-foot{margin-top:auto; padding:10px; border-top:1px solid var(--border); font-size:11px; color:var(--text-faint); line-height:1.5;}
+  .sidebar-foot b{color:var(--text-muted);}
+
+  .main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .topbar{
+    padding:20px 32px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(180deg, rgba(255,138,61,.04), transparent);
+  }
+  .topbar h1{font-size:19px; margin:0 0 3px; font-weight:600;}
+  .topbar p{margin:0; font-size:12.5px; color:var(--text-muted);}
+  .content{padding:28px 32px 60px; max-width:1080px;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ---------- cards / sections ---------- */
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px 22px; margin-bottom:16px;
+  }
+  .card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .card-head h2{font-size:14.5px; margin:0; font-weight:600; display:flex; align-items:center; gap:8px;}
+  .step-num{
+    width:20px; height:20px; border-radius:5px; background:var(--surface-3); color:var(--accent);
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .card-sub{font-size:11.5px; color:var(--text-faint); margin:-8px 0 14px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  .field label{display:block; font-size:11.5px; color:var(--text-muted); margin-bottom:6px; font-weight:500;}
+  .field input[type=text], .field input[type=number], .field input[type=date], .field textarea, .field select{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:7px;
+    padding:9px 10px; color:var(--text); font-size:13px; font-family:'Inter',sans-serif;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{outline:none; border-color:var(--accent);}
+  .field textarea{resize:vertical; min-height:64px;}
+
+  .toggle-row{display:flex; gap:8px;}
+  .toggle-btn{
+    flex:1; padding:11px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2);
+    color:var(--text-muted); font-size:13px; font-weight:600; cursor:pointer; text-align:center;
+    display:flex; align-items:center; justify-content:center; gap:7px; transition:all .12s;
+  }
+  .toggle-btn svg{width:15px; height:15px;}
+  .toggle-btn.selected{background:rgba(255,138,61,.12); border-color:var(--accent); color:var(--accent);}
+  .toggle-btn.selected.blue{background:rgba(79,163,227,.12); border-color:var(--accent-2); color:var(--accent-2);}
+
+  .pill-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .pill{
+    padding:7px 13px; border-radius:20px; border:1px solid var(--border); background:var(--surface-2);
+    font-size:12px; color:var(--text-muted); cursor:pointer; font-weight:500;
+  }
+  .pill.selected{background:var(--accent); border-color:var(--accent); color:#1a1006;}
+
+  .sub-panel{
+    border-left:2px solid var(--accent-dim); padding:14px 16px; margin-top:12px; border-radius:0 7px 7px 0;
+    background:rgba(255,138,61,.04);
+  }
+
+  /* line-item tables */
+  table.items{width:100%; border-collapse:collapse; font-size:12.5px;}
+  table.items th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint);
+    padding:0 8px 8px; font-weight:600; border-bottom:1px solid var(--border);
+  }
+  table.items td{padding:6px 8px; border-bottom:1px solid var(--border); vertical-align:middle;}
+  table.items input{width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:6px 8px; color:var(--text); font-size:12.5px;}
+  table.items input.num{text-align:right;}
+  .row-total{text-align:right; font-family:'JetBrains Mono',monospace; color:var(--text-muted); white-space:nowrap;}
+  .row-del{cursor:pointer; color:var(--text-faint); text-align:center; width:26px;}
+  .row-del:hover{color:var(--danger);}
+  .add-row-btn{
+    margin-top:10px; font-size:12px; color:var(--accent); background:none; border:1px dashed var(--accent-dim);
+    padding:7px 12px; border-radius:7px; cursor:pointer; font-weight:600;
+  }
+  .add-row-btn:hover{background:rgba(255,138,61,.08);}
+
+  .photo-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:8px;}
+  .photo-slot{
+    aspect-ratio:1; border:1.5px dashed var(--border); border-radius:8px; background:var(--surface-2);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer;
+    color:var(--text-faint); font-size:10.5px; gap:5px; position:relative; overflow:hidden;
+  }
+  .photo-slot:hover{border-color:var(--accent-dim);}
+  .photo-slot img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .photo-slot svg{width:18px; height:18px;}
+
+  .totals-box{background:var(--surface-2); border-radius:8px; padding:14px 16px; margin-top:4px;}
+  .totals-line{display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-muted); padding:4px 0;}
+  .totals-line.total{border-top:1px solid var(--border); margin-top:6px; padding-top:10px; font-size:15px; color:var(--text); font-weight:700;}
+  .totals-line .v{font-family:'JetBrains Mono',monospace;}
+
+  .save-bar{
+    position:sticky; bottom:0; background:linear-gradient(0deg, var(--bg) 60%, transparent);
+    padding:18px 0 4px; display:flex; justify-content:flex-end; gap:10px;
+  }
+  .btn{
+    padding:11px 20px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2);
+    color:var(--text); font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  }
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#1a1006;}
+  .btn.primary:hover{background:#ff9a55;}
+  .btn:hover{border-color:var(--text-faint);}
+  .btn svg{width:15px; height:15px;}
+
+  /* ---------- historial ---------- */
+  .hist-item{
+    display:flex; align-items:center; gap:16px; padding:14px 16px; background:var(--surface);
+    border:1px solid var(--border); border-radius:9px; margin-bottom:8px; cursor:pointer;
+  }
+  .hist-item:hover{border-color:var(--accent-dim);}
+  .hist-code{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent); width:110px; flex-shrink:0;}
+  .hist-main{flex:1; min-width:0;}
+  .hist-main .who{font-size:13.5px; font-weight:600;}
+  .hist-main .meta{font-size:11.5px; color:var(--text-faint); margin-top:2px;}
+  .hist-badge{font-size:10.5px; padding:4px 9px; border-radius:20px; font-weight:600; flex-shrink:0;}
+  .hist-badge.campo{background:rgba(255,138,61,.14); color:var(--accent);}
+  .hist-badge.taller{background:rgba(79,163,227,.14); color:var(--accent-2);}
+  .hist-total{font-family:'JetBrains Mono',monospace; font-size:13.5px; font-weight:700; width:90px; text-align:right; flex-shrink:0;}
+
+  /* ---------- documento (reporte / boleta) ---------- */
+  .doc-tabs{display:flex; gap:6px; margin-bottom:18px; align-items:center;}
+  .doc-tab{
+    padding:9px 16px; border-radius:7px 7px 0 0; font-size:13px; font-weight:600; cursor:pointer;
+    color:var(--text-muted); border:1px solid var(--border); border-bottom:none; background:var(--surface);
+  }
+  .doc-tab.active{background:var(--paper); color:var(--paper-ink); border-color:var(--paper);}
+  .doc-tabs .spacer{flex:1;}
+
+  .paper{
+    background:var(--paper); color:var(--paper-ink); border-radius:2px 10px 10px 10px;
+    padding:34px 38px; box-shadow:0 20px 50px -20px rgba(0,0,0,.6), 6px 6px 0 -2px rgba(0,0,0,.15), 10px 10px 0 -4px rgba(0,0,0,.28);
+    position:relative;
+  }
+  .paper::before{
+    content:''; position:absolute; left:-1px; top:16px; bottom:16px; width:2px;
+    background-image:radial-gradient(circle, var(--bg) 2.2px, transparent 2.3px);
+    background-size:2px 13px; background-repeat:repeat-y;
+  }
+  .paper-head{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--paper-ink); padding-bottom:14px; margin-bottom:18px;}
+  .paper-head .doc-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; letter-spacing:.02em;}
+  .paper-head .doc-code{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--paper-muted); margin-top:3px;}
+  .paper-head .doc-org{text-align:right; font-size:11.5px; color:var(--paper-muted); line-height:1.5;}
+  .paper-head .doc-org b{color:var(--paper-ink); font-family:'Space Grotesk',sans-serif;}
+
+  .paper-grid{display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; margin-bottom:18px; font-size:12.5px;}
+  .paper-field{padding:6px 0; border-bottom:1px solid rgba(42,37,28,.12);}
+  .paper-field .k{color:var(--paper-muted); font-size:10.5px; text-transform:uppercase; letter-spacing:.05em;}
+  .paper-field .v{font-weight:600; margin-top:1px;}
+
+  .paper h3.section{
+    font-family:'Space Grotesk',sans-serif; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--paper-muted); margin:22px 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(42,37,28,.18);
+  }
+  .paper p.obs{font-size:13px; line-height:1.6; margin:0 0 4px; background:rgba(42,37,28,.04); padding:12px 14px; border-radius:6px;}
+
+  table.doc-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  table.doc-table th{text-align:left; font-size:10.5px; text-transform:uppercase; color:var(--paper-muted); padding:6px 8px; border-bottom:1px solid var(--paper-ink);}
+  table.doc-table td{padding:8px; border-bottom:1px solid rgba(42,37,28,.12);}
+  table.doc-table td.num, table.doc-table th.num{text-align:right; font-family:'JetBrains Mono',monospace;}
+
+  .doc-photo-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px;}
+  .doc-photo{aspect-ratio:1; border-radius:5px; background:rgba(42,37,28,.08); display:flex; align-items:center; justify-content:center; color:var(--paper-muted); font-size:10px; overflow:hidden;}
+  .doc-photo img{width:100%; height:100%; object-fit:cover;}
+
+  .doc-totals{margin-top:16px; margin-left:auto; width:260px;}
+  .doc-totals .line{display:flex; justify-content:space-between; font-size:12.5px; padding:4px 0; color:var(--paper-muted);}
+  .doc-totals .line.total{border-top:1.5px solid var(--paper-ink); margin-top:6px; padding-top:9px; font-size:16px; color:var(--paper-ink); font-weight:700;}
+  .doc-totals .v{font-family:'JetBrains Mono',monospace; color:var(--paper-ink);}
+
+  .signature-row{display:flex; gap:40px; margin-top:34px;}
+  .sig{flex:1; text-align:center; padding-top:30px; border-top:1px solid var(--paper-ink); font-size:11px; color:var(--paper-muted);}
+
+  .doc-toolbar{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .seg{display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+  .seg button{
+    padding:8px 13px; font-size:12px; font-weight:600; background:var(--surface); color:var(--text-muted);
+    border:none; cursor:pointer; border-right:1px solid var(--border);
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background:var(--accent); color:#1a1006;}
+  .doc-toolbar .hint{font-size:11.5px; color:var(--text-faint); margin-left:auto;}
+
+  /* ---------- wizard ---------- */
+  .wizard-progress{display:flex; align-items:center; margin-bottom:26px; overflow-x:auto; padding-bottom:2px;}
+  .wp-step{display:flex; align-items:center; flex-shrink:0; cursor:pointer;}
+  .wp-circle{
+    width:28px; height:28px; border-radius:50%; background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:11.5px;
+    color:var(--text-faint); flex-shrink:0; transition:all .15s;
+  }
+  .wp-label{font-size:11px; color:var(--text-faint); margin:0 10px 0 8px; white-space:nowrap; transition:color .15s;}
+  .wp-line{width:26px; height:1px; background:var(--border); flex-shrink:0; margin-right:0;}
+  .wp-step.done .wp-circle{background:var(--accent); border-color:var(--accent); color:#1a1006;}
+  .wp-step.done .wp-label{color:var(--text-muted);}
+  .wp-step.current .wp-circle{border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 3px rgba(255,138,61,.15);}
+  .wp-step.current .wp-label{color:var(--text);}
+
+  .wstep{display:none;}
+  .wstep.active{display:block; animation:wfade .18s ease;}
+  @keyframes wfade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .wizard-nav{display:flex; justify-content:space-between; align-items:center; padding:6px 0 40px;}
+  .wizard-nav .side-hint{font-size:11.5px; color:var(--text-faint);}
+
+  .empty-hist{padding:40px 20px; text-align:center; color:var(--text-faint); font-size:13px;}
+  .badge-new{font-size:9.5px; background:var(--success); color:#0d2418; padding:2px 7px; border-radius:10px; font-weight:700; letter-spacing:.03em;}
+
+  /* ---------- mobile bottom nav ---------- */
+  .mobile-nav{
+    display:none; position:fixed; left:0; right:0; bottom:0; z-index:50;
+    background:var(--surface); border-top:1px solid var(--border);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    justify-content:space-around; align-items:center;
+  }
+  .mobile-nav .m-item{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:6px 10px; border-radius:8px; color:var(--text-faint); font-size:10px; font-weight:600;
+    flex:1; position:relative;
+  }
+  .mobile-nav .m-item svg{width:19px; height:19px;}
+  .mobile-nav .m-item.active{color:var(--accent);}
+  .mobile-topbar{display:none;}
+
+  @media (max-width: 860px){
+    .app{flex-direction:column;}
+    .sidebar{display:none;}
+    .mobile-nav{display:flex;}
+    .mobile-topbar{
+      display:flex; align-items:center; gap:10px; padding:14px 16px; position:sticky; top:0; z-index:40;
+      background:var(--surface); border-bottom:1px solid var(--border);
+    }
+    .mobile-topbar .brand-mark{width:28px; height:28px; font-size:13px; border-radius:7px;}
+    .mobile-topbar .name{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;}
+    .topbar{padding:16px;}
+    .topbar h1{font-size:16.5px;}
+    .topbar p{font-size:11.5px;}
+    .content{padding:16px 14px 90px;}
+    .card{padding:16px;}
+    .grid2, .grid3{grid-template-columns:1fr;}
+    .toggle-row{flex-direction:row;}
+    .toggle-btn{padding:12px 6px; font-size:12.5px;}
+    .photo-grid{grid-template-columns:repeat(2,1fr);}
+    table.items{display:block; overflow-x:auto; white-space:nowrap;}
+    table.items thead{display:none;}
+    table.items tbody{display:block;}
+    table.items tr{display:grid; grid-template-columns:1fr 56px 78px; gap:6px 8px; align-items:center; padding:6px 0; white-space:normal;}
+    table.items td{border-bottom:none; padding:2px 0;}
+    table.items td:nth-child(1){grid-column:1 / -1;}
+    table.items td:nth-child(4){display:none;}
+    table.items td.row-del{grid-column:1/-1; text-align:right; width:auto; font-size:11px; color:var(--danger); opacity:.85;}
+    table.items td.row-del::before{content:'Eliminar fila  ';}
+    table.items td:nth-child(2)::before, table.items td:nth-child(3)::before{
+      content:attr(data-label); display:block; font-size:9.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px;
+    }
+    table.items tr:not(:last-child){border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:8px;}
+    .save-bar{flex-direction:column-reverse; gap:8px; padding-bottom:14px;}
+    .save-bar .btn{width:100%; justify-content:center;}
+    .paper{padding:20px 16px; border-radius:2px 8px 8px 8px;}
+    .paper::before{display:none;}
+    .paper-head{flex-direction:column; gap:10px;}
+    .paper-head .doc-org{text-align:left;}
+    .paper-grid{grid-template-columns:1fr;}
+    .doc-photo-grid{grid-template-columns:repeat(2,1fr);}
+    .doc-totals{width:100%;}
+    .signature-row{flex-direction:column; gap:20px;}
+    .doc-tabs{overflow-x:auto;}
+    .doc-toolbar{flex-wrap:wrap;}
+    .doc-toolbar .hint{margin-left:0; width:100%;}
+    .hist-item{flex-wrap:wrap; gap:8px 12px;}
+    .hist-code{width:auto;}
+    .hist-main{width:100%; order:5;}
+    table.doc-table{display:block; overflow-x:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ===================== MOBILE TOPBAR ===================== -->
+  <div class="mobile-topbar">
+    <div class="brand-mark">P</div>
+    <div class="name">PARTE</div>
+  </div>
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div class="brand-text">
+        <div class="name">PARTE</div>
+        <div class="sub">Campo &amp; Taller</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Operación</div>
+      <div class="nav-item active" data-view="nuevo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Nuevo servicio
+      </div>
+      <div class="nav-item" data-view="historial">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
+        Historial
+        <span class="dot"></span>
+      </div>
+      <div class="nav-item" data-view="documento">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>
+        Reporte / Boleta
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      Un solo registro genera el <b>Reporte de Servicio</b> y la <b>Boleta</b> — sin llenar la información dos veces.
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="topbarTitle">Nuevo servicio</h1>
+        <p id="topbarSub">Registra el trabajo una sola vez — el reporte técnico y la boleta se generan automáticamente.</p>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ============ VIEW: NUEVO SERVICIO ============ -->
+      <section class="view active" id="view-nuevo">
+
+        <div class="wizard-progress" id="wizardProgress"></div>
+
+        <div class="wstep active" data-step="1">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">1</span> Cliente y equipo</h2></div>
+          <div class="grid2">
+            <div class="field">
+              <label>Empresa cliente</label>
+              <input type="text" id="f_cliente" value="Constructora ABC">
+            </div>
+            <div class="field">
+              <label>RUC</label>
+              <input type="text" id="f_ruc" value="20458796213">
+            </div>
+            <div class="field">
+              <label>Equipo</label>
+              <input type="text" id="f_equipo" value="Excavadora">
+            </div>
+            <div class="field">
+              <label>Modelo / código</label>
+              <input type="text" id="f_modelo" value="324">
+            </div>
+            <div class="field">
+              <label>Ubicación</label>
+              <input type="text" id="f_ubicacion" value="Eco Papa">
+            </div>
+            <div class="field">
+              <label>Fecha</label>
+              <input type="date" id="f_fecha" value="2026-08-25">
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="wstep" data-step="2">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">2</span> ¿Dónde se realizó?</h2></div>
+          <div class="toggle-row">
+            <div class="toggle-btn blue" id="btn_taller" onclick="setLugar('taller')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/></svg>
+              Taller
+            </div>
+            <div class="toggle-btn selected" id="btn_campo" onclick="setLugar('campo')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-5.5-3V7L9 4l6 3 5.5-3v10L15 17"/><path d="M9 4v13M15 7v13"/></svg>
+              Campo
+            </div>
+          </div>
+
+          <div class="sub-panel" id="panel_traslado">
+            <div class="grid3">
+              <div class="field">
+                <label>Movilidad utilizada</label>
+                <select id="f_movilidad">
+                  <option>Movilidad de la empresa</option>
+                  <option>Movilidad del cliente</option>
+                  <option>Movilidad propia</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Número de vueltas</label>
+                <input type="number" id="f_vueltas" value="2" min="1" oninput="recalc()">
+              </div>
+              <div class="field">
+                <label>Precio por vuelta (S/)</label>
+                <input type="number" id="f_precioVuelta" value="25" min="0" oninput="recalc()">
+              </div>
+            </div>
+            <div class="pill-row" style="margin-top:10px;">
+              <span style="font-size:11.5px; color:var(--text-muted); align-self:center; margin-right:4px;">¿Se cobra traslado?</span>
+              <div class="pill selected" id="pill_cobraSi" onclick="setCobraTraslado(true)">Sí</div>
+              <div class="pill" id="pill_cobraNo" onclick="setCobraTraslado(false)">No</div>
+            </div>
+          </div>
+          <div class="card-sub" id="panel_tallerNota" style="display:none; margin-top:10px;">Traslado: no aplica · S/ 0.00 — se calcula automáticamente.</div>
+        </div>
+        </div>
+
+        <div class="wstep" data-step="3">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">3</span> Diagnóstico inicial</h2></div>
+          <div class="field">
+            <label>¿Qué reportó el cliente?</label>
+            <textarea id="f_observaciones">Cliente reporta falla en sistema eléctrico — focos posteriores no encienden.</textarea>
+          </div>
+        </div>
+        </div>
+
+        <div class="wstep" data-step="4">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">4</span> Trabajos realizados (mano de obra)</h2></div>
+          <table class="items" id="tbl_trabajos">
+            <thead><tr><th style="width:46%">Descripción</th><th style="width:14%">Cant.</th><th style="width:18%">Precio</th><th style="width:16%">Total</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button class="add-row-btn" onclick="addRow('trabajos')">+ Agregar trabajo</button>
+        </div>
+        </div>
+
+        <div class="wstep" data-step="5">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">5</span> Repuestos y materiales</h2></div>
+          <table class="items" id="tbl_repuestos">
+            <thead><tr><th style="width:46%">Descripción</th><th style="width:14%">Cant.</th><th style="width:18%">Precio</th><th style="width:16%">Total</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <button class="add-row-btn" onclick="addRow('repuestos')">+ Agregar repuesto</button>
+        </div>
+        </div>
+
+        <div class="wstep" data-step="6">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">6</span> Fotos</h2></div>
+          <div class="card-sub" style="margin-top:-4px;">Ingreso</div>
+          <div class="photo-grid" id="photos_ingreso"></div>
+          <div class="card-sub" style="margin-top:16px;">Entrega</div>
+          <div class="photo-grid" id="photos_entrega"></div>
+        </div>
+        </div>
+
+        <div class="wstep" data-step="7">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">7</span> Recomendaciones</h2></div>
+          <div class="field">
+            <textarea id="f_recomendaciones">Se recomienda revisar el fusible general del circuito de luces en el próximo mantenimiento preventivo.</textarea>
+          </div>
+        </div>
+        </div>
+
+        <div class="wstep" data-step="8">
+        <div class="card">
+          <div class="card-head"><h2><span class="step-num">8</span> Totales</h2></div>
+          <div class="field" style="max-width:220px; margin-bottom:12px;">
+            <label>Descuento (S/)</label>
+            <input type="number" id="f_descuento" value="0" min="0" oninput="recalc()">
+          </div>
+          <div class="totals-box">
+            <div class="totals-line"><span>Mano de obra</span><span class="v" id="t_trabajos">S/ 0.00</span></div>
+            <div class="totals-line"><span>Repuestos</span><span class="v" id="t_repuestos">S/ 0.00</span></div>
+            <div class="totals-line"><span>Traslado</span><span class="v" id="t_traslado">S/ 0.00</span></div>
+            <div class="totals-line"><span>Descuento</span><span class="v" id="t_descuento">– S/ 0.00</span></div>
+            <div class="totals-line"><span>IGV (18%)</span><span class="v" id="t_igv">S/ 0.00</span></div>
+            <div class="totals-line total"><span>Total</span><span class="v" id="t_total">S/ 0.00</span></div>
+          </div>
+        </div>
+        </div>
+
+        <div class="wizard-nav">
+          <button class="btn" id="btn_atras" onclick="prevStep()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            Atrás
+          </button>
+          <span class="side-hint" id="wizardHint">Paso 1 de 8</span>
+          <button class="btn primary" id="btn_siguiente" onclick="nextStep()">
+            Siguiente
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ VIEW: HISTORIAL ============ -->
+      <section class="view" id="view-historial">
+        <div id="historialList"></div>
+      </section>
+
+      <!-- ============ VIEW: DOCUMENTO (Reporte / Boleta) ============ -->
+      <section class="view" id="view-documento">
+        <div class="doc-tabs">
+          <div class="doc-tab active" id="tab_reporte" onclick="setDocTab('reporte')">📋 Reporte de servicio</div>
+          <div class="doc-tab" id="tab_boleta" onclick="setDocTab('boleta')">🧾 Boleta</div>
+          <div class="spacer"></div>
+        </div>
+
+        <div class="doc-toolbar" id="boletaToolbar" style="display:none;">
+          <span style="font-size:12px; color:var(--text-muted);">Mostrar en boleta como:</span>
+          <div class="seg">
+            <button id="seg_junto" onclick="setBoletaModo('junto')">Todo junto</button>
+            <button id="seg_separado" class="active" onclick="setBoletaModo('separado')">Separado</button>
+          </div>
+          <span class="hint">El registro interno no cambia — solo la vista.</span>
+        </div>
+
+        <div id="docReporte" class="paper"></div>
+        <div id="docBoleta" class="paper" style="display:none;"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================== MOBILE BOTTOM NAV ===================== -->
+  <nav class="mobile-nav">
+    <div class="m-item active" data-view="nuevo" onclick="showView('nuevo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Nuevo
+    </div>
+    <div class="m-item" data-view="historial" onclick="showView('historial')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
+      Historial
+    </div>
+    <div class="m-item" data-view="documento" onclick="showView('documento')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg>
+      Documento
+    </div>
+  </nav>
+</div>
+
+<script>
+/* ---------------- state ---------------- */
+let lugar = 'campo';
+let cobraTraslado = true;
+let boletaModo = 'separado';
+let docTab = 'reporte';
+let rowSeq = 0;
+let photos = { ingreso: [null,null,null,null], entrega: [null,null,null,null] };
+
+let trabajos = [
+  {desc:'Instalación de focos posteriores', cant:1, precio:40},
+  {desc:'Diagnóstico eléctrico', cant:1, precio:30},
+];
+let repuestos = [
+  {desc:'NARVA R5W — foco posterior', cant:2, precio:8},
+];
+
+let historial = [
+  {codigo:'SRV-000112', cliente:'Constructora ABC', equipo:'Excavadora 324', ubicacion:'Eco Papa', fecha:'2026-08-14', lugar:'campo', total:96.20},
+];
+
+let currentDoc = null; // snapshot used by reporte/boleta view
+
+/* ---------------- nav ---------------- */
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.addEventListener('click', ()=> showView(el.dataset.view));
+});
+function showView(name){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===name));
+  document.querySelectorAll('.mobile-nav .m-item').forEach(n=>n.classList.toggle('active', n.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const titles = {
+    nuevo:['Nuevo servicio','Registra el trabajo una sola vez — el reporte técnico y la boleta se generan automáticamente.'],
+    historial:['Historial de servicios','Toca un registro para ver su reporte y boleta.'],
+    documento:['Reporte / Boleta','Mismo registro, dos documentos — cambia de pestaña para comparar.'],
+  };
+  document.getElementById('topbarTitle').textContent = titles[name][0];
+  document.getElementById('topbarSub').textContent = titles[name][1];
+  if(name==='historial') renderHistorial();
+}
+
+/* ---------------- wizard ---------------- */
+const STEP_LABELS = [
+  'Cliente y equipo','Lugar','Diagnóstico','Mano de obra',
+  'Repuestos','Fotos','Recomendaciones','Totales'
+];
+let currentStep = 1;
+const TOTAL_STEPS = STEP_LABELS.length;
+
+function buildProgress(){
+  const wrap = document.getElementById('wizardProgress');
+  wrap.innerHTML = '';
+  STEP_LABELS.forEach((label, i)=>{
+    const n = i+1;
+    const step = document.createElement('div');
+    step.className = 'wp-step';
+    step.dataset.n = n;
+    step.innerHTML = `<div class="wp-circle">${n}</div><div class="wp-label">${label}</div>`;
+    step.onclick = ()=> goToStep(n);
+    wrap.appendChild(step);
+    if(n < TOTAL_STEPS){
+      const line = document.createElement('div');
+      line.className = 'wp-line';
+      wrap.appendChild(line);
+    }
+  });
+  refreshProgress();
+}
+function refreshProgress(){
+  document.querySelectorAll('.wp-step').forEach(el=>{
+    const n = parseInt(el.dataset.n);
+    el.classList.toggle('current', n===currentStep);
+    el.classList.toggle('done', n<currentStep);
+  });
+}
+function goToStep(n){
+  if(n<1) n=1;
+  if(n>TOTAL_STEPS) n=TOTAL_STEPS;
+  currentStep = n;
+  document.querySelectorAll('.wstep').forEach(el=>{
+    el.classList.toggle('active', parseInt(el.dataset.step)===n);
+  });
+  refreshProgress();
+  document.getElementById('btn_atras').style.visibility = n===1 ? 'hidden' : 'visible';
+  document.getElementById('wizardHint').textContent = 'Paso '+n+' de '+TOTAL_STEPS;
+  const btnSig = document.getElementById('btn_siguiente');
+  if(n===TOTAL_STEPS){
+    btnSig.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Guardar servicio';
+  } else {
+    btnSig.innerHTML = 'Siguiente <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function nextStep(){
+  if(currentStep === TOTAL_STEPS){
+    guardarServicio();
+    return;
+  }
+  goToStep(currentStep+1);
+}
+function prevStep(){
+  goToStep(currentStep-1);
+}
+
+/* ---------------- lugar / traslado ---------------- */
+function setLugar(v){
+  lugar = v;
+  document.getElementById('btn_taller').classList.toggle('selected', v==='taller');
+  document.getElementById('btn_campo').classList.toggle('selected', v==='campo');
+  document.getElementById('panel_traslado').style.display = v==='campo' ? 'block' : 'none';
+  document.getElementById('panel_tallerNota').style.display = v==='taller' ? 'block' : 'none';
+  recalc();
+}
+function setCobraTraslado(v){
+  cobraTraslado = v;
+  document.getElementById('pill_cobraSi').classList.toggle('selected', v===true);
+  document.getElementById('pill_cobraNo').classList.toggle('selected', v===false);
+  recalc();
+}
+
+/* ---------------- line-item rows ---------------- */
+function addRow(kind, data){
+  const arr = kind==='trabajos' ? trabajos : repuestos;
+  arr.push(data || {desc:'', cant:1, precio:0});
+  renderRows(kind);
+}
+function renderRows(kind){
+  const arr = kind==='trabajos' ? trabajos : repuestos;
+  const tbody = document.querySelector('#tbl_'+kind+' tbody');
+  tbody.innerHTML = '';
+  arr.forEach((row, i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${row.desc}" placeholder="Descripción" oninput="updateRow('${kind}',${i},'desc',this.value)"></td>
+      <td data-label="Cant."><input class="num" type="number" min="0" value="${row.cant}" oninput="updateRow('${kind}',${i},'cant',this.value)"></td>
+      <td data-label="Precio"><input class="num" type="number" min="0" value="${row.precio}" oninput="updateRow('${kind}',${i},'precio',this.value)"></td>
+      <td class="row-total">S/ ${(row.cant*row.precio).toFixed(2)}</td>
+      <td class="row-del" onclick="delRow('${kind}',${i})">✕</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+function updateRow(kind, i, field, value){
+  const arr = kind==='trabajos' ? trabajos : repuestos;
+  arr[i][field] = (field==='desc') ? value : parseFloat(value||0);
+  renderRows(kind);
+  recalc();
+}
+function delRow(kind, i){
+  const arr = kind==='trabajos' ? trabajos : repuestos;
+  arr.splice(i,1);
+  renderRows(kind);
+  recalc();
+}
+
+/* ---------------- photos ---------------- */
+function renderPhotos(){
+  ['ingreso','entrega'].forEach(g=>{
+    const wrap = document.getElementById('photos_'+g);
+    wrap.innerHTML = '';
+    photos[g].forEach((src, i)=>{
+      const slot = document.createElement('div');
+      slot.className = 'photo-slot';
+      slot.innerHTML = src
+        ? `<img src="${src}">`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 15l-4.5-4.5L9 18"/></svg><span>Foto ${i+1}</span>`;
+      slot.onclick = ()=>{
+        const input = document.createElement('input');
+        input.type = 'file'; input.accept = 'image/*';
+        input.onchange = e=>{
+          const file = e.target.files[0];
+          if(!file) return;
+          const reader = new FileReader();
+          reader.onload = ev=>{ photos[g][i] = ev.target.result; renderPhotos(); };
+          reader.readAsDataURL(file);
+        };
+        input.click();
+      };
+      wrap.appendChild(slot);
+    });
+  });
+}
+
+/* ---------------- totals ---------------- */
+function sumArr(arr){ return arr.reduce((s,r)=> s + (r.cant*r.precio), 0); }
+function computeTotals(){
+  const subTrabajos = sumArr(trabajos);
+  const subRepuestos = sumArr(repuestos);
+  const vueltas = parseFloat(document.getElementById('f_vueltas')?.value || 0);
+  const precioVuelta = parseFloat(document.getElementById('f_precioVuelta')?.value || 0);
+  const subTraslado = (lugar==='campo' && cobraTraslado) ? vueltas*precioVuelta : 0;
+  const descuento = parseFloat(document.getElementById('f_descuento')?.value || 0);
+  const subtotal = subTrabajos + subRepuestos + subTraslado - descuento;
+  const igv = subtotal * 0.18;
+  const total = subtotal + igv;
+  return {subTrabajos, subRepuestos, subTraslado, descuento, igv, total, vueltas, precioVuelta};
+}
+function recalc(){
+  const t = computeTotals();
+  document.getElementById('t_trabajos').textContent = 'S/ '+t.subTrabajos.toFixed(2);
+  document.getElementById('t_repuestos').textContent = 'S/ '+t.subRepuestos.toFixed(2);
+  document.getElementById('t_traslado').textContent = 'S/ '+t.subTraslado.toFixed(2);
+  document.getElementById('t_descuento').textContent = '– S/ '+t.descuento.toFixed(2);
+  document.getElementById('t_igv').textContent = 'S/ '+t.igv.toFixed(2);
+  document.getElementById('t_total').textContent = 'S/ '+t.total.toFixed(2);
+}
+
+/* ---------------- guardar / snapshot ---------------- */
+function guardarServicio(){
+  rowSeq++;
+  const codigo = 'SRV-' + String(100112 + historial.length + 1);
+  const t = computeTotals();
+  const snap = {
+    codigo,
+    cliente: document.getElementById('f_cliente').value,
+    ruc: document.getElementById('f_ruc').value,
+    equipo: document.getElementById('f_equipo').value,
+    modelo: document.getElementById('f_modelo').value,
+    ubicacion: document.getElementById('f_ubicacion').value,
+    fecha: document.getElementById('f_fecha').value,
+    lugar,
+    movilidad: document.getElementById('f_movilidad').value,
+    vueltas: t.vueltas,
+    precioVuelta: t.precioVuelta,
+    cobraTraslado,
+    observaciones: document.getElementById('f_observaciones').value,
+    recomendaciones: document.getElementById('f_recomendaciones').value,
+    trabajos: JSON.parse(JSON.stringify(trabajos)),
+    repuestos: JSON.parse(JSON.stringify(repuestos)),
+    photos: JSON.parse(JSON.stringify(photos)),
+    totals: t,
+  };
+  historial.unshift({
+    codigo, cliente:snap.cliente, equipo:snap.equipo+' '+snap.modelo, ubicacion:snap.ubicacion,
+    fecha:snap.fecha, lugar, total:t.total, snap
+  });
+  currentDoc = snap;
+  renderDocumento();
+  showView('documento');
+}
+
+/* ---------------- historial ---------------- */
+function renderHistorial(){
+  const wrap = document.getElementById('historialList');
+  if(historial.length===0){
+    wrap.innerHTML = '<div class="empty-hist">Aún no hay servicios registrados.</div>';
+    return;
+  }
+  wrap.innerHTML = '';
+  historial.forEach((h, idx)=>{
+    const el = document.createElement('div');
+    el.className = 'hist-item';
+    el.innerHTML = `
+      <span class="hist-code mono">${h.codigo}</span>
+      <div class="hist-main">
+        <div class="who">${h.cliente} ${idx===0 && h.snap===currentDoc ? '<span class="badge-new">NUEVO</span>':''}</div>
+        <div class="meta">${h.equipo} · ${h.ubicacion} · ${h.fecha}</div>
+      </div>
+      <span class="hist-badge ${h.lugar}">${h.lugar==='campo' ? 'Campo':'Taller'}</span>
+      <span class="hist-total">S/ ${h.total.toFixed(2)}</span>
+    `;
+    el.onclick = ()=>{
+      currentDoc = h.snap || demoSnapshot(h);
+      renderDocumento();
+      showView('documento');
+    };
+    wrap.appendChild(el);
+  });
+}
+function demoSnapshot(h){
+  // minimal snapshot for the seeded historical example without a full form record
+  return {
+    codigo:h.codigo, cliente:h.cliente, ruc:'20458796213', equipo:'Excavadora', modelo:'324',
+    ubicacion:h.ubicacion, fecha:h.fecha, lugar:h.lugar, movilidad:'Movilidad de la empresa',
+    vueltas:1, precioVuelta:25, cobraTraslado:true,
+    observaciones:'Cliente reporta luces intermitentes en tablero.',
+    recomendaciones:'Revisar conexión a tierra del sistema eléctrico.',
+    trabajos:[{desc:'Diagnóstico eléctrico', cant:1, precio:35}],
+    repuestos:[{desc:'Fusible 10A', cant:1, precio:6.20}],
+    photos:{ingreso:[null,null,null,null], entrega:[null,null,null,null]},
+    totals:{subTrabajos:35, subRepuestos:6.20, subTraslado:25, descuento:0, igv: (35+6.20+25)*0.18, total:(35+6.20+25)*1.18}
+  };
+}
+
+/* ---------------- documento rendering ---------------- */
+function setDocTab(t){
+  docTab = t;
+  document.getElementById('tab_reporte').classList.toggle('active', t==='reporte');
+  document.getElementById('tab_boleta').classList.toggle('active', t==='boleta');
+  document.getElementById('docReporte').style.display = t==='reporte' ? 'block' : 'none';
+  document.getElementById('docBoleta').style.display = t==='boleta' ? 'block' : 'none';
+  document.getElementById('boletaToolbar').style.display = t==='boleta' ? 'flex' : 'none';
+}
+function setBoletaModo(m){
+  boletaModo = m;
+  document.getElementById('seg_junto').classList.toggle('active', m==='junto');
+  document.getElementById('seg_separado').classList.toggle('active', m==='separado');
+  renderBoleta();
+}
+function renderDocumento(){
+  if(!currentDoc) return;
+  renderReporte();
+  renderBoleta();
+  setDocTab('reporte');
+}
+function photoCell(src, label){
+  return `<div class="doc-photo">${src ? `<img src="${src}">` : label}</div>`;
+}
+function renderReporte(){
+  const d = currentDoc;
+  const trabajosRows = d.trabajos.map(r=>`<tr><td>${r.desc}</td><td class="num">${r.cant}</td><td class="num">S/ ${(r.cant*r.precio).toFixed(2)}</td></tr>`).join('');
+  const repuestosRows = d.repuestos.map(r=>`<tr><td>${r.desc}</td><td class="num">${r.cant}</td><td class="num">S/ ${(r.cant*r.precio).toFixed(2)}</td></tr>`).join('');
+  const ingresoPhotos = d.photos.ingreso.map((s,i)=>photoCell(s, 'Ing. '+(i+1))).join('');
+  const entregaPhotos = d.photos.entrega.map((s,i)=>photoCell(s, 'Ent. '+(i+1))).join('');
+
+  document.getElementById('docReporte').innerHTML = `
+    <div class="paper-head">
+      <div>
+        <div class="doc-title">Reporte de servicio técnico</div>
+        <div class="doc-code">N.° ${d.codigo}</div>
+      </div>
+      <div class="doc-org"><b>PARTE · Servicios Técnicos</b><br>Campo &amp; Taller — Trujillo, Perú</div>
+    </div>
+    <div class="paper-grid">
+      <div class="paper-field"><div class="k">Cliente</div><div class="v">${d.cliente}</div></div>
+      <div class="paper-field"><div class="k">RUC</div><div class="v">${d.ruc||'—'}</div></div>
+      <div class="paper-field"><div class="k">Equipo</div><div class="v">${d.equipo} ${d.modelo}</div></div>
+      <div class="paper-field"><div class="k">Ubicación</div><div class="v">${d.ubicacion}</div></div>
+      <div class="paper-field"><div class="k">Fecha</div><div class="v">${d.fecha}</div></div>
+      <div class="paper-field"><div class="k">Tipo de servicio</div><div class="v">${d.lugar==='campo' ? 'Trabajo de campo' : 'Trabajo de taller'}</div></div>
+    </div>
+
+    <h3 class="section">Observaciones iniciales</h3>
+    <p class="obs">${d.observaciones || '—'}</p>
+
+    <h3 class="section">Fotos de ingreso</h3>
+    <div class="doc-photo-grid">${ingresoPhotos}</div>
+
+    <h3 class="section">Trabajos realizados</h3>
+    <table class="doc-table">
+      <thead><tr><th>Descripción</th><th class="num">Cant.</th><th class="num">Importe</th></tr></thead>
+      <tbody>${trabajosRows || '<tr><td colspan="3" style="color:var(--paper-muted)">Sin registros</td></tr>'}</tbody>
+    </table>
+
+    <h3 class="section">Repuestos utilizados</h3>
+    <table class="doc-table">
+      <thead><tr><th>Descripción</th><th class="num">Cant.</th><th class="num">Importe</th></tr></thead>
+      <tbody>${repuestosRows || '<tr><td colspan="3" style="color:var(--paper-muted)">Sin registros</td></tr>'}</tbody>
+    </table>
+
+    <h3 class="section">Fotos de entrega</h3>
+    <div class="doc-photo-grid">${entregaPhotos}</div>
+
+    <h3 class="section">Recomendaciones</h3>
+    <p class="obs">${d.recomendaciones || '—'}</p>
+
+    <div class="signature-row">
+      <div class="sig">Firma del técnico</div>
+      <div class="sig">Conformidad del cliente</div>
+    </div>
+  `;
+}
+function renderBoleta(){
+  const d = currentDoc;
+  const t = d.totals;
+  let bodyHtml = '';
+
+  if(boletaModo === 'separado'){
+    const trabajosRows = d.trabajos.map(r=>`<tr><td>${r.desc}</td><td class="num">${r.cant}</td><td class="num">S/ ${(r.cant*r.precio).toFixed(2)}</td></tr>`).join('');
+    const repuestosRows = d.repuestos.map(r=>`<tr><td>${r.desc}</td><td class="num">${r.cant}</td><td class="num">S/ ${(r.cant*r.precio).toFixed(2)}</td></tr>`).join('');
+    bodyHtml = `
+      <h3 class="section">Mano de obra</h3>
+      <table class="doc-table"><tbody>${trabajosRows || '<tr><td style="color:var(--paper-muted)">—</td></tr>'}</tbody></table>
+      <h3 class="section">Repuestos</h3>
+      <table class="doc-table"><tbody>${repuestosRows || '<tr><td style="color:var(--paper-muted)">—</td></tr>'}</tbody></table>
+      ${ (d.lugar==='campo' && d.cobraTraslado) ? `
+      <h3 class="section">Traslado</h3>
+      <table class="doc-table"><tbody><tr><td>${d.vueltas} vuelta(s) — ${d.movilidad}</td><td class="num">S/ ${t.subTraslado.toFixed(2)}</td></tr></tbody></table>` : ''}
+    `;
+  } else {
+    const label = (d.lugar==='campo' && d.cobraTraslado)
+      ? `Servicio técnico (mano de obra, repuestos y traslado)`
+      : `Servicio técnico (mano de obra y repuestos)`;
+    bodyHtml = `
+      <h3 class="section">Detalle</h3>
+      <table class="doc-table">
+        <tbody><tr><td>${label}</td><td class="num">S/ ${(t.subTrabajos+t.subRepuestos+t.subTraslado).toFixed(2)}</td></tr></tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById('docBoleta').innerHTML = `
+    <div class="paper-head">
+      <div>
+        <div class="doc-title">Boleta de servicio</div>
+        <div class="doc-code">N.° ${d.codigo.replace('SRV','BOL')}</div>
+      </div>
+      <div class="doc-org"><b>PARTE · Servicios Técnicos</b><br>Campo &amp; Taller — Trujillo, Perú</div>
+    </div>
+    <div class="paper-grid">
+      <div class="paper-field"><div class="k">Cobrar a</div><div class="v">${d.cliente}</div></div>
+      <div class="paper-field"><div class="k">RUC / DNI</div><div class="v">${d.ruc||'—'}</div></div>
+      <div class="paper-field"><div class="k">Equipo</div><div class="v">${d.equipo} ${d.modelo}</div></div>
+      <div class="paper-field"><div class="k">Fecha</div><div class="v">${d.fecha}</div></div>
+    </div>
+
+    ${bodyHtml}
+
+    <div class="doc-totals">
+      <div class="line"><span>Subtotal</span><span class="v">S/ ${(t.subTrabajos+t.subRepuestos+t.subTraslado-t.descuento).toFixed(2)}</span></div>
+      ${t.descuento>0 ? `<div class="line"><span>Descuento</span><span class="v">– S/ ${t.descuento.toFixed(2)}</span></div>` : ''}
+      <div class="line"><span>IGV (18%)</span><span class="v">S/ ${t.igv.toFixed(2)}</span></div>
+      <div class="line total"><span>Total</span><span class="v">S/ ${t.total.toFixed(2)}</span></div>
+    </div>
+  `;
+}
+
+/* ---------------- reset ---------------- */
+function resetForm(){
+  trabajos = []; repuestos = [];
+  photos = { ingreso:[null,null,null,null], entrega:[null,null,null,null] };
+  document.getElementById('f_cliente').value='';
+  document.getElementById('f_ruc').value='';
+  document.getElementById('f_equipo').value='';
+  document.getElementById('f_modelo').value='';
+  document.getElementById('f_ubicacion').value='';
+  document.getElementById('f_observaciones').value='';
+  document.getElementById('f_recomendaciones').value='';
+  document.getElementById('f_descuento').value=0;
+  renderRows('trabajos'); renderRows('repuestos'); renderPhotos(); recalc();
+  goToStep(1);
+}
+
+/* ---------------- init ---------------- */
+renderRows('trabajos');
+renderRows('repuestos');
+renderPhotos();
+recalc();
+setLugar('campo');
+setCobraTraslado(true);
+buildProgress();
+goToStep(1);
+</script>
+</body>
+</html>
